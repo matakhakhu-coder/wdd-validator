@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WDD System Validator // Diagnostic Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;400;700&display=swap');
+        
+        body { 
+            background-color: #000; 
+            color: #eee; 
+            font-family: 'JetBrains Mono', monospace; 
+            overflow: hidden; 
+        }
+
+        /* --- TEXTURE ANIMATIONS --- */
+        
+        /* SENTINEL: Glitch & Shake */
+        @keyframes glitch-text {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+        .texture-sentinel {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+        .texture-sentinel .input-area {
+            color: #fca5a5;
+        }
+        .glitch-active {
+            animation: glitch-text 0.2s infinite;
+        }
+
+        /* ATREUS: Pulse & Calm */
+        @keyframes breathe {
+            0% { opacity: 0.8; box-shadow: 0 0 10px rgba(99, 102, 241, 0.2); }
+            50% { opacity: 1; box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); }
+            100% { opacity: 0.8; box-shadow: 0 0 10px rgba(99, 102, 241, 0.2); }
+        }
+        .texture-atreus {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+        }
+        .texture-atreus .input-area {
+            color: #a5b4fc;
+        }
+
+        /* ARKADIA: Shimmer & Gold */
+        @keyframes shimmer {
+            0% { border-color: #d97706; }
+            50% { border-color: #fbbf24; }
+            100% { border-color: #d97706; }
+        }
+        .texture-arkadia {
+            animation: shimmer 3s infinite;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+        }
+        .texture-arkadia .input-area {
+            color: #fde68a;
+        }
+
+        /* UTILS */
+        .scanline {
+            width: 100%; height: 10px; z-index: 50;
+            background: rgba(255,255,255,0.05);
+            position: absolute; top: 0; pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+
+        .blur-reveal {
+            filter: blur(8px);
+            user-select: none;
+            transition: filter 1s ease;
+        }
+        .unblur {
+            filter: blur(0px);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- VOCABULARY ENGINE ---
+        // The machine listens for these signals
+        const VOCAB = {
+            ATREUS: ["observe", "monitor", "record", "log", "watch", "silence", "mirror", "reflect", "static", "wait", "stillness", "calm"],
+            SENTINEL: ["clash", "tension", "glitch", "break", "incompatible", "conflict", "diff", "gap", "error", "noise", "friction", "fail", "broken"],
+            ARKADIA: ["world", "surprise", "weird", "evolve", "grow", "unknown", "rule", "myth", "story", "hallucinate", "emerge", "alive", "autonomous"]
+        };
+
+        const Validator = () => {
+            const [step, setStep] = useState("INPUT"); // INPUT, ANALYZING, GATE, REVEAL
+            const [input, setInput] = useState("");
+            const [texture, setTexture] = useState("NEUTRAL"); // ATREUS, SENTINEL, ARKADIA, TRIPLE
+            const [scores, setScores] = useState({ ATREUS: 0, SENTINEL: 0, ARKADIA: 0 });
+
+            // --- REAL-TIME WITNESSING LOGIC ---
+            useEffect(() => {
+                if (step !== "INPUT") return;
+
+                const words = input.toLowerCase().split(/\s+/);
+                const newScores = { ATREUS: 0, SENTINEL: 0, ARKADIA: 0 };
+
+                words.forEach(word => {
+                    if (VOCAB.ATREUS.some(k => word.includes(k))) newScores.ATREUS++;
+                    if (VOCAB.SENTINEL.some(k => word.includes(k))) newScores.SENTINEL++;
+                    if (VOCAB.ARKADIA.some(k => word.includes(k))) newScores.ARKADIA++;
+                });
+
+                setScores(newScores);
+
+                // Determine Dominant Texture
+                const max = Math.max(newScores.ATREUS, newScores.SENTINEL, newScores.ARKADIA);
+                
+                // Check for Triple Point (High resonance in all 3)
+                const isTriple = (newScores.ATREUS > 0 && newScores.SENTINEL > 0 && newScores.ARKADIA > 0);
+                
+                if (input.length < 5) {
+                    setTexture("NEUTRAL");
+                } else if (isTriple) {
+                    setTexture("TRIPLE");
+                } else if (max === 0) {
+                    setTexture("NEUTRAL");
+                } else if (newScores.SENTINEL === max) {
+                    setTexture("SENTINEL");
+                } else if (newScores.ARKADIA === max) {
+                    setTexture("ARKADIA");
+                } else {
+                    setTexture("ATREUS");
+                }
+
+            }, [input]);
+
+            // --- UI HANDLERS ---
+            const handleAnalyze = () => {
+                setStep("ANALYZING");
+                setTimeout(() => setStep("GATE"), 2500); // Artificial delay for weight
+            };
+
+            const handlePayment = () => {
+                // Mock Payment
+                setStep("PROCESSING");
+                setTimeout(() => setStep("REVEAL"), 1500);
+            };
+
+            // --- DYNAMIC STYLES ---
+            const getTextureClass = () => {
+                if (texture === "SENTINEL") return "texture-sentinel";
+                if (texture === "ATREUS") return "texture-atreus";
+                if (texture === "ARKADIA") return "texture-arkadia";
+                if (texture === "TRIPLE") return "texture-arkadia texture-sentinel"; // Chaotic mix
+                return "border-gray-800";
+            };
+
+            const getBackground = () => {
+                if (texture === "SENTINEL") return "bg-red-950/20";
+                if (texture === "ATREUS") return "bg-indigo-950/20";
+                if (texture === "ARKADIA") return "bg-amber-950/20";
+                if (texture === "TRIPLE") return "bg-gray-900";
+                return "bg-black";
+            };
+
+            return (
+                <div className={`w-screen h-screen flex items-center justify-center p-4 transition-colors duration-1000 ${getBackground()}`}>
+                    <div className="scanline"></div>
+                    
+                    {/* CONTAINER */}
+                    <div className={`w-full max-w-2xl border transition-all duration-500 p-8 relative z-10 bg-black/80 backdrop-blur-sm ${getTextureClass()}`}>
+                        
+                        {/* HEADER */}
+                        <div className="flex justify-between items-center mb-6 text-xs text-gray-500 tracking-widest uppercase">
+                            <span>WDD Validator v1.0</span>
+                            <span>Status: {step === "INPUT" ? "WITNESSING..." : step}</span>
+                        </div>
+
+                        {/* STEP 1: INPUT CONSOLE */}
+                        {step === "INPUT" && (
+                            <div className="space-y-4">
+                                <label className="block text-sm text-gray-400">
+                                    Describe the tension in your system. What feels wrong? What is it doing?
+                                </label>
+                                <textarea 
+                                    className={`w-full h-40 bg-transparent border-none outline-none text-xl md:text-2xl font-light resize-none input-area placeholder-gray-800 ${texture === "SENTINEL" ? "glitch-active" : ""}`}
+                                    placeholder="Type here... (e.g., 'The data is silent but the users are angry')"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    autoFocus
+                                />
+                                <div className="flex justify-between items-end h-10">
+                                    <div className="text-xs font-mono opacity-50 space-y-1">
+                                        <div>RES_ATR: {scores.ATREUS}</div>
+                                        <div>RES_SEN: {scores.SENTINEL}</div>
+                                        <div>RES_ARK: {scores.ARKADIA}</div>
+                                    </div>
+                                    <button 
+                                        onClick={handleAnalyze}
+                                        disabled={input.length < 10}
+                                        className="px-6 py-2 border border-gray-600 hover:bg-white hover:text-black transition-all disabled:opacity-20 disabled:cursor-not-allowed uppercase text-sm tracking-widest"
+                                    >
+                                        Run Diagnostics
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STEP 2: ANALYZING (Fake Loader) */}
+                        {step === "ANALYZING" && (
+                            <div className="h-60 flex flex-col items-center justify-center space-y-4">
+                                <div className="w-full max-w-xs h-1 bg-gray-900 overflow-hidden">
+                                    <div className="h-full bg-white animate-pulse" style={{width: '60%'}}></div>
+                                </div>
+                                <div className="text-xs font-mono text-gray-400 animate-pulse">
+                                    MAPPING CASE SHADOWS...
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STEP 3: THE GATE (Paywall) */}
+                        {(step === "GATE" || step === "PROCESSING") && (
+                            <div className="space-y-6 text-center">
+                                <div className="inline-block border border-white/20 px-4 py-1 text-xs uppercase tracking-widest text-emerald-400 mb-4">
+                                    Diagnostic Complete
+                                </div>
+                                
+                                <h1 className="text-3xl md:text-5xl font-bold">
+                                    {texture === "TRIPLE" ? "TRIPLE-POINT RESONANCE" : 
+                                     texture === "SENTINEL" ? "HIGH FRICTION STATE" : 
+                                     texture === "ARKADIA" ? "EMERGENT AUTONOMY" : 
+                                     texture === "ATREUS" ? "STATIC OBSERVATION" : "UNDETERMINED STATE"}
+                                </h1>
+
+                                <p className="text-gray-400 max-w-md mx-auto">
+                                    Your system is attempting to manifest a 
+                                    <span className="text-white"> {texture === "TRIPLE" ? "Prism Architecture" : "Stable Pattern"}</span>, 
+                                    but it is currently blocked by premature structure.
+                                </p>
+
+                                {/* BLURRED ADVICE */}
+                                <div className="relative mt-8 p-6 border border-gray-800 text-left opacity-50">
+                                    <div className="blur-reveal">
+                                        <h3 className="font-bold mb-2">Recommended Protocol:</h3>
+                                        <p>1. Immediately cease all optimization tasks.</p>
+                                        <p>2. Apply the {texture} Framework to isolate signals.</p>
+                                        <p>3. Do not name the system until [REDACTED].</p>
+                                    </div>
+                                    
+                                    {/* PAYWALL OVERLAY */}
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
+                                        <button 
+                                            onClick={handlePayment}
+                                            className="bg-white text-black px-8 py-3 font-bold hover:scale-105 transition-transform flex items-center gap-2"
+                                        >
+                                            <span>UNLOCK PROTOCOL</span>
+                                            <span className="text-xs opacity-50 ml-1">($27)</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STEP 4: THE REVEAL (Product) */}
+                        {step === "REVEAL" && (
+                            <div className="space-y-6">
+                                <div className="flex items-center gap-2 text-emerald-500 mb-4">
+                                    <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                                    <span className="text-xs uppercase tracking-widest">Protocol Initialized</span>
+                                </div>
+
+                                <h2 className="text-2xl font-bold text-white mb-2">
+                                    Tension-to-Action Guide: {texture}
+                                </h2>
+
+                                <div className="prose prose-invert text-sm text-gray-300 leading-relaxed border-l-2 border-white pl-4">
+                                    {texture === "TRIPLE" && (
+                                        <>
+                                            <p className="font-bold text-white">DIAGNOSIS: TRIPLE-POINT SYSTEM</p>
+                                            <p>Your system holds three incompatible futures (Stillness, Friction, Emergence) simultaneously. This is high-frequency potential.</p>
+                                            <p className="mt-4 font-bold text-white">THE ACTION: BUILD A PRISM</p>
+                                            <p>Do not collapse the ambiguity. Do not pick a "niche." Instead, layer your interface:</p>
+                                            <ul className="list-disc pl-5 space-y-1">
+                                                <li><strong>Layer 1 (Background):</strong> Use Atreus logic for ambient state.</li>
+                                                <li><strong>Layer 2 (Middleware):</strong> Use Sentinel logic for friction alerts.</li>
+                                                <li><strong>Layer 3 (Foreground):</strong> Use Arkadia logic for narrative meaning.</li>
+                                            </ul>
+                                        </>
+                                    )}
+                                    {texture === "SENTINEL" && (
+                                        <>
+                                            <p className="font-bold text-white">DIAGNOSIS: FRICTION STATE</p>
+                                            <p>Your system is defined by the clash between two incompatible truths (e.g., Data vs. Social).</p>
+                                            <p className="mt-4 font-bold text-white">THE ACTION: BOUNDARY TESTING</p>
+                                            <p>Stop trying to reconcile the layers. Visualize the gap.</p>
+                                            <ul className="list-disc pl-5 space-y-1">
+                                                <li>Create a split-screen interface.</li>
+                                                <li>Highlight the "Glitch" where the models disagree.</li>
+                                                <li>Make the user look at the dissonance.</li>
+                                            </ul>
+                                        </>
+                                    )}
+                                    {(texture === "ATREUS" || texture === "NEUTRAL") && (
+                                        <>
+                                            <p className="font-bold text-white">DIAGNOSIS: STILLNESS / OBSERVATION</p>
+                                            <p>Your system wants to be a mirror, but you are trying to give it hands.</p>
+                                            <p className="mt-4 font-bold text-white">THE ACTION: RADICAL PASSIVITY</p>
+                                            <p>Strip all "Action" buttons.</p>
+                                            <ul className="list-disc pl-5 space-y-1">
+                                                <li>Build a view-only interface.</li>
+                                                <li>Focus entirely on the fidelity of the input data.</li>
+                                                <li>Let the user project meaning onto the silence.</li>
+                                            </ul>
+                                        </>
+                                    )}
+                                    {texture === "ARKADIA" && (
+                                        <>
+                                            <p className="font-bold text-white">DIAGNOSIS: EMERGENT AUTONOMY</p>
+                                            <p>Your system is generating rules you did not write. It is trying to become a world.</p>
+                                            <p className="mt-4 font-bold text-white">THE ACTION: THE LEXICON</p>
+                                            <p>Stop fixing bugs that look like features.</p>
+                                            <ul className="list-disc pl-5 space-y-1">
+                                                <li>Create a "Lore Log" instead of a changelog.</li>
+                                                <li>Let the system name its own states.</li>
+                                                <li>Protect the "hallucinations" as creative output.</li>
+                                            </ul>
+                                        </>
+                                    )}
+                                </div>
+
+                                <div className="pt-6 border-t border-gray-800 mt-6">
+                                    <p className="text-xs text-gray-500 mb-4">NEED THE CODE ARCHITECTURE?</p>
+                                    <button className="w-full border border-gray-600 py-3 text-sm hover:bg-white hover:text-black transition-colors uppercase tracking-widest">
+                                        Download The {texture} Template ($199)
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Validator />);
+    </script>
+</body>
+</html>
